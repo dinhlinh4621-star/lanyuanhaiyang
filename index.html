@@ -1,0 +1,721 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>蓝源海养 - BlueSource BioTech</title>
+    
+    <!-- 1. 引入 Tailwind CSS (样式库) -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- 2. 配置 Import Map (让浏览器知道去哪里加载 React 和图标库) -->
+    <script type="importmap">
+    {
+      "imports": {
+        "react": "https://esm.sh/react@18.2.0",
+        "react-dom/client": "https://esm.sh/react-dom@18.2.0/client",
+        "lucide-react": "https://esm.sh/lucide-react@0.292.0"
+      }
+    }
+    </script>
+
+    <!-- 3. 引入 Babel (让浏览器能看懂 JSX 代码) -->
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+
+    <!-- 自定义一些动画样式 -->
+    <style>
+        .scrollbar-hide::-webkit-scrollbar {
+            display: none;
+        }
+        .scrollbar-hide {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+        @keyframes fade-in-up {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .animate-fade-in-up {
+            animation: fade-in-up 0.5s ease-out forwards;
+        }
+        @keyframes fade-in {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+        .animate-fade-in {
+            animation: fade-in 0.5s ease-out forwards;
+        }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800">
+
+    <!-- React 应用的挂载点 -->
+    <div id="root"></div>
+
+    <!-- 4. 您的网站核心代码 -->
+    <script type="text/babel" data-type="module">
+        import React, { useState, useEffect } from 'react';
+        import { createRoot } from 'react-dom/client';
+        import { 
+            ShoppingBag, Activity, Beaker, User, ChevronRight, Plus, Search, 
+            ShieldCheck, TrendingUp, Leaf, ShoppingCart, CheckCircle, 
+            BarChart3, Microscope, Package, Menu, X, Phone, Mail, MapPin, ArrowRight
+        } from 'lucide-react';
+
+        // --- 核心数据 ---
+        const PRODUCT_DATA = {
+            name: "岩藻优养 (Yanzao Youyang)",
+            desc: "海藻源活性糖类绿色饲料添加剂",
+            price: 198.00,
+            unit: "袋 (10kg)",
+            features: ["广谱解毒", "调节肠道", "提高生殖力", "0营养损耗"]
+        };
+
+        const STATS = [
+            { label: "综合解毒率", value: "99%", icon: ShieldCheck, desc: "针对黄曲霉、呕吐毒素等7种常见毒素" },
+            { label: "净收益提升", value: "35%", icon: TrendingUp, desc: "显著降低料肉比，提高出栏率" },
+            { label: "营养保留率", value: "100%", icon: Leaf, desc: "不同于蒙脱石，完全不吸附维生素" },
+        ];
+
+        const PRODUCTS = [
+            { id: 1, name: "岩藻优养-标准版", weight: "1kg", price: 198, tag: "热销", desc: "适用于全阶段生猪养殖，日常保健首选。" },
+            { id: 2, name: "岩藻优养-浓缩型", weight: "500g", price: 258, tag: "高效", desc: "高纯度提取，针对严重霉变饲料急救。" },
+            { id: 3, name: "母猪专用调理包", weight: "5kg", price: 680, tag: "生殖修复", desc: "解决假发情、产程长等繁殖障碍问题。" },
+            { id: 4, name: "仔猪肠道卫士", weight: "2kg", price: 220, tag: "防腹泻", desc: "富含益生元，快速构建仔猪肠道屏障。" },
+        ];
+
+        // --- 主应用组件 ---
+        function BlueSourceWeb() {
+            const [activePage, setActivePage] = useState('home');
+            const [cartCount, setCartCount] = useState(0);
+            const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
+            const [showNotification, setShowNotification] = useState(false);
+            
+            const addToCart = () => {
+                setCartCount(prev => prev + 1);
+                setShowNotification(true);
+                setTimeout(() => setShowNotification(false), 2000);
+            };
+
+            const renderContent = () => {
+                switch(activePage) {
+                    case 'home': return <Home addToCart={addToCart} onChangePage={setActivePage} />;
+                    case 'shop': return <Shop addToCart={addToCart} />;
+                    case 'customize': return <Customize />;
+                    case 'tech': return <Technology />;
+                    case 'profile': return <Profile />;
+                    default: return <Home />;
+                }
+            };
+
+            return (
+                <div className="min-h-screen bg-slate-50 font-sans text-slate-800 flex flex-col">
+                
+                {/* --- 顶部导航栏 (Header) --- */}
+                <header className="sticky top-0 z-50 bg-white/90 backdrop-blur-md border-b border-slate-100 shadow-sm">
+                    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                    <div className="flex justify-between items-center h-20">
+                        {/* Logo */}
+                        <div className="flex items-center cursor-pointer" onClick={() => setActivePage('home')}>
+                        <div className="w-10 h-10 bg-gradient-to-br from-blue-600 to-teal-500 rounded-lg flex items-center justify-center text-white mr-3 shadow-lg">
+                            <Leaf size={24} />
+                        </div>
+                        <div>
+                            <h1 className="text-xl font-bold tracking-tight text-slate-900">蓝源海养</h1>
+                            <p className="text-[10px] text-blue-600 font-medium tracking-wider uppercase">BlueSource BioTech</p>
+                        </div>
+                        </div>
+
+                        {/* Desktop Navigation */}
+                        <nav className="hidden md:flex space-x-8">
+                        <NavLink label="首页" active={activePage === 'home'} onClick={() => setActivePage('home')} />
+                        <NavLink label="产品商城" active={activePage === 'shop'} onClick={() => setActivePage('shop')} />
+                        <NavLink label="AI 定制" active={activePage === 'customize'} onClick={() => setActivePage('customize')} />
+                        <NavLink label="核心科技" active={activePage === 'tech'} onClick={() => setActivePage('tech')} />
+                        </nav>
+
+                        {/* Actions */}
+                        <div className="hidden md:flex items-center space-x-4">
+                        <button onClick={() => setActivePage('profile')} className="text-slate-500 hover:text-blue-600 transition">
+                            <User size={22} />
+                        </button>
+                        <button 
+                            onClick={() => setActivePage('shop')}
+                            className="relative bg-blue-600 text-white px-4 py-2 rounded-full flex items-center space-x-2 hover:bg-blue-700 transition shadow-md group"
+                        >
+                            <ShoppingCart size={18} />
+                            <span className="text-sm font-medium">购物车</span>
+                            {cartCount > 0 && (
+                            <span className="absolute -top-2 -right-2 bg-red-500 text-white text-xs w-5 h-5 flex items-center justify-center rounded-full border-2 border-white">
+                                {cartCount}
+                            </span>
+                            )}
+                        </button>
+                        </div>
+
+                        {/* Mobile Menu Button */}
+                        <div className="md:hidden flex items-center">
+                        <button onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)} className="text-slate-600">
+                            {isMobileMenuOpen ? <X size={28} /> : <Menu size={28} />}
+                        </button>
+                        </div>
+                    </div>
+                    </div>
+
+                    {/* Mobile Navigation Dropdown */}
+                    {isMobileMenuOpen && (
+                    <div className="md:hidden bg-white border-t border-slate-100 absolute w-full shadow-lg">
+                        <div className="px-4 pt-2 pb-6 space-y-2">
+                        <MobileNavLink label="首页" onClick={() => { setActivePage('home'); setIsMobileMenuOpen(false); }} />
+                        <MobileNavLink label="产品商城" onClick={() => { setActivePage('shop'); setIsMobileMenuOpen(false); }} />
+                        <MobileNavLink label="AI 定制" onClick={() => { setActivePage('customize'); setIsMobileMenuOpen(false); }} />
+                        <MobileNavLink label="核心科技" onClick={() => { setActivePage('tech'); setIsMobileMenuOpen(false); }} />
+                        <MobileNavLink label="我的账户" onClick={() => { setActivePage('profile'); setIsMobileMenuOpen(false); }} />
+                        </div>
+                    </div>
+                    )}
+                </header>
+
+                {/* --- 主要内容区域 (Main) --- */}
+                <main className="flex-grow">
+                    {renderContent()}
+                </main>
+
+                {/* --- 底部 (Footer) --- */}
+                <footer className="bg-slate-900 text-slate-300 py-12">
+                    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 grid grid-cols-1 md:grid-cols-4 gap-8">
+                    <div>
+                        <h3 className="text-white text-lg font-bold mb-4 flex items-center">
+                        <Leaf size={20} className="mr-2 text-teal-400" /> 蓝源海养
+                        </h3>
+                        <p className="text-sm text-slate-400 leading-relaxed">
+                        专注海藻源活性糖类饲料添加剂研发，致力于解决养殖业霉菌毒素难题，助力绿色生态养殖。
+                        </p>
+                    </div>
+                    <div>
+                        <h4 className="text-white font-bold mb-4">快速链接</h4>
+                        <ul className="space-y-2 text-sm">
+                        <li className="hover:text-white cursor-pointer" onClick={() => setActivePage('shop')}>产品中心</li>
+                        <li className="hover:text-white cursor-pointer" onClick={() => setActivePage('tech')}>技术原理</li>
+                        <li className="hover:text-white cursor-pointer" onClick={() => setActivePage('customize')}>解决方案</li>
+                        </ul>
+                    </div>
+                    <div>
+                        <h4 className="text-white font-bold mb-4">联系我们</h4>
+                        <ul className="space-y-2 text-sm">
+                        <li className="flex items-center"><Phone size={14} className="mr-2" /> 400-888-6666</li>
+                        <li className="flex items-center"><Mail size={14} className="mr-2" /> contact@bluesource.com</li>
+                        <li className="flex items-center"><MapPin size={14} className="mr-2" /> 青岛市蓝谷高新技术产业园</li>
+                        </ul>
+                    </div>
+                    <div>
+                        <h4 className="text-white font-bold mb-4">关注我们</h4>
+                        <div className="flex space-x-4">
+                        <div className="w-10 h-10 bg-slate-800 rounded-full flex items-center justify-center hover:bg-blue-600 transition cursor-pointer">
+                            <span className="text-xs">微信</span>
+                        </div>
+                        <div className="w-10 h-10 bg-slate-800 rounded-full flex items-center justify-center hover:bg-black transition cursor-pointer">
+                            <span className="text-xs">抖音</span>
+                        </div>
+                        </div>
+                    </div>
+                    </div>
+                    <div className="border-t border-slate-800 mt-12 pt-8 text-center text-xs text-slate-500">
+                    © 2024 青岛蓝源海养生物技术有限公司 版权所有 | 鲁ICP备12345678号
+                    </div>
+                </footer>
+
+                {/* 通知 Toast */}
+                {showNotification && (
+                    <div className="fixed bottom-8 right-8 bg-slate-800 text-white px-6 py-4 rounded-lg shadow-2xl flex items-center space-x-3 z-50 animate-fade-in-up">
+                    <CheckCircle size={20} className="text-green-400" />
+                    <div>
+                        <h4 className="font-bold text-sm">成功加入购物车</h4>
+                        <p className="text-xs text-slate-400">请前往购物车结算</p>
+                    </div>
+                    </div>
+                )}
+                </div>
+            );
+        }
+
+        // --- 页面组件 ---
+
+        function Home({ addToCart, onChangePage }) {
+            return (
+                <div>
+                {/* Hero Section */}
+                <div className="relative h-[600px] flex items-center">
+                    <div className="absolute inset-0 overflow-hidden">
+                    <img 
+                        src="https://images.unsplash.com/photo-1516467508483-a7212febe31a?q=80&w=1920&auto=format&fit=crop" 
+                        alt="岩藻优养系列" 
+                        className="w-full h-full object-cover"
+                    />
+                    <div className="absolute inset-0 bg-gradient-to-r from-blue-900/90 via-blue-900/50 to-transparent"></div>
+                    </div>
+
+                    <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 w-full">
+                    <div className="max-w-2xl">
+                        <span className="bg-green-500 text-white text-sm font-bold px-3 py-1 rounded mb-4 inline-block tracking-wide">
+                        第十届全国生命科学竞赛金奖项目
+                        </span>
+                        <h1 className="text-5xl md:text-6xl font-bold text-white mb-6 leading-tight">
+                        以糖治毒 <br/>
+                        <span className="text-teal-400">重塑绿色养殖</span>
+                        </h1>
+                        <p className="text-xl text-blue-100 mb-8 leading-relaxed">
+                        国内首款海藻源活性糖类饲料添加剂。无抗、无毒、0营养损耗，
+                        为您解决养殖过程中的霉菌毒素与免疫难题。
+                        </p>
+                        <div className="flex flex-col sm:flex-row gap-4">
+                        <button 
+                            onClick={() => onChangePage('shop')}
+                            className="bg-blue-600 text-white px-8 py-4 rounded-full font-bold text-lg hover:bg-blue-700 transition shadow-lg flex items-center justify-center"
+                        >
+                            立即订购 <ArrowRight size={20} className="ml-2" />
+                        </button>
+                        <button 
+                            onClick={() => onChangePage('customize')}
+                            className="bg-white/10 backdrop-blur-md text-white border border-white/30 px-8 py-4 rounded-full font-bold text-lg hover:bg-white/20 transition flex items-center justify-center"
+                        >
+                            定制配方 <Beaker size={20} className="ml-2" />
+                        </button>
+                        </div>
+                    </div>
+                    </div>
+                </div>
+
+                {/* Stats Section */}
+                <div className="bg-white py-16">
+                    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                    <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
+                        {STATS.map((stat, idx) => (
+                        <div key={idx} className="bg-slate-50 p-8 rounded-2xl border border-slate-100 hover:shadow-xl transition duration-300 group">
+                            <div className="bg-white w-14 h-14 rounded-xl flex items-center justify-center shadow-sm mb-6 group-hover:bg-blue-600 group-hover:text-white transition text-blue-600">
+                            <stat.icon size={28} />
+                            </div>
+                            <h3 className="text-4xl font-bold text-slate-800 mb-2">{stat.value}</h3>
+                            <h4 className="text-lg font-bold text-slate-600 mb-3">{stat.label}</h4>
+                            <p className="text-slate-500">{stat.desc}</p>
+                        </div>
+                        ))}
+                    </div>
+                    </div>
+                </div>
+
+                {/* Feature Split Section */}
+                <div className="py-20 bg-slate-50">
+                    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                    <div className="flex flex-col lg:flex-row items-center gap-16">
+                        <div className="lg:w-1/2">
+                        <img 
+                            src="https://images.unsplash.com/photo-1605000797499-95a51c5269ae?q=80&w=1000&auto=format&fit=crop" 
+                            alt="实验室研发" 
+                            className="rounded-3xl shadow-2xl"
+                        />
+                        </div>
+                        <div className="lg:w-1/2">
+                        <h2 className="text-3xl font-bold text-slate-900 mb-6">为什么选择蓝源海养？</h2>
+                        <div className="space-y-6">
+                            <FeatureItem 
+                            title="颠覆性技术原理" 
+                            desc="利用海藻中提取的L-岩藻糖，特异性降解霉菌毒素，而非传统的物理吸附，彻底解决营养流失问题。"
+                            />
+                            <FeatureItem 
+                            title="显著的经济效益" 
+                            desc="根据30余家农户实测数据，每十头猪净收益提高35%，投入产出比高达1:10。"
+                            />
+                            <FeatureItem 
+                            title="全链条定制服务" 
+                            desc="依托农业部重点实验室，提供饲料毒素检测、病理分析及一对一配方定制服务。"
+                            />
+                        </div>
+                        </div>
+                    </div>
+                    </div>
+                </div>
+
+                {/* Testimonials */}
+                <div className="bg-blue-900 py-20 text-white">
+                    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
+                    <h2 className="text-3xl font-bold mb-12">客户真实反馈</h2>
+                    <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
+                        <TestimonialCard 
+                        name="张经理" 
+                        role="河南省正阳县繁育基地" 
+                        quote="使用岩藻优养后，仔猪腹泻率直线下降，公猪精液品质显著提升。真正做到了绿色无抗！" 
+                        />
+                        <TestimonialCard 
+                        name="李总" 
+                        role="新希望六和签约养殖场" 
+                        quote="对比过很多进口脱霉剂，蓝源的产品在保证效果的同时，成本降低了60%以上，非常划算。" 
+                        />
+                        <TestimonialCard 
+                        name="王厂长" 
+                        role="山东某大型饲料加工厂" 
+                        quote="通过定制配方服务，解决了我们原料霉变导致的产品退货问题，技术团队非常专业。" 
+                        />
+                    </div>
+                    </div>
+                </div>
+                </div>
+            );
+        }
+
+        function Shop({ addToCart }) {
+            return (
+                <div className="py-12 bg-slate-50 min-h-screen">
+                <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                    <div className="text-center mb-12">
+                    <h2 className="text-3xl font-bold text-slate-900">全线产品</h2>
+                    <p className="text-slate-500 mt-4 max-w-2xl mx-auto">
+                        针对不同养殖阶段和问题，我们提供多样化的产品规格。所有产品均通过严格质检。
+                    </p>
+                    </div>
+
+                    {/* Filter & Search Bar */}
+                    <div className="bg-white p-4 rounded-xl shadow-sm mb-8 flex flex-col md:flex-row justify-between items-center gap-4">
+                    <div className="flex space-x-2 overflow-x-auto w-full md:w-auto">
+                        {['全部', '饲料添加剂', '功能性营养', '定制包'].map((tab, i) => (
+                        <button key={i} className={`px-4 py-2 rounded-lg text-sm font-medium whitespace-nowrap ${i === 0 ? 'bg-blue-100 text-blue-700' : 'text-slate-600 hover:bg-slate-50'}`}>
+                            {tab}
+                        </button>
+                        ))}
+                    </div>
+                    <div className="relative w-full md:w-80">
+                        <input 
+                        type="text" 
+                        placeholder="搜索产品..." 
+                        className="w-full pl-10 pr-4 py-2 border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                        />
+                        <Search className="absolute left-3 top-2.5 text-slate-400" size={18} />
+                    </div>
+                    </div>
+
+                    {/* Product Grid */}
+                    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+                    {PRODUCTS.map(product => (
+                        <div key={product.id} className="bg-white rounded-2xl shadow-sm border border-slate-100 overflow-hidden hover:shadow-xl transition duration-300 group flex flex-col">
+                        <div className="h-48 bg-slate-100 relative flex items-center justify-center overflow-hidden">
+                            <div className="absolute inset-0 bg-blue-900/5 group-hover:bg-blue-900/10 transition"></div>
+                            <Package size={64} className="text-slate-300 group-hover:scale-110 transition duration-500" />
+                            {product.tag && (
+                            <span className="absolute top-4 left-4 bg-red-500 text-white text-xs font-bold px-2 py-1 rounded">
+                                {product.tag}
+                            </span>
+                            )}
+                        </div>
+                        <div className="p-6 flex-grow flex flex-col">
+                            <h3 className="text-lg font-bold text-slate-900 mb-1">{product.name}</h3>
+                            <p className="text-xs text-slate-500 mb-3 font-medium">规格: {product.weight}</p>
+                            <p className="text-sm text-slate-600 mb-6 flex-grow">{product.desc}</p>
+                            <div className="flex items-center justify-between mt-auto">
+                            <span className="text-2xl font-bold text-blue-600">¥{product.price}</span>
+                            <button 
+                                onClick={addToCart}
+                                className="bg-slate-900 text-white w-10 h-10 rounded-full flex items-center justify-center hover:bg-blue-600 transition"
+                            >
+                                <Plus size={20} />
+                            </button>
+                            </div>
+                        </div>
+                        </div>
+                    ))}
+                    </div>
+                </div>
+                </div>
+            );
+        }
+
+        function Customize() {
+            const [step, setStep] = useState(1);
+            const [loading, setLoading] = useState(false);
+
+            const handleGenerate = () => {
+                setLoading(true);
+                setTimeout(() => {
+                setLoading(false);
+                setStep(2);
+                }, 1500);
+            };
+
+            return (
+                <div className="py-12 bg-slate-50 min-h-screen">
+                <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+                    <div className="text-center mb-12">
+                        <h2 className="text-3xl font-bold text-slate-900">AI 智能配方定制</h2>
+                        <p className="text-slate-500 mt-4">
+                        输入您的养殖参数，系统将基于蓝源海养核心数据库，为您生成专属添加方案。
+                        </p>
+                    </div>
+
+                    <div className="bg-white rounded-3xl shadow-xl overflow-hidden flex flex-col md:flex-row min-h-[600px]">
+                    
+                    {/* Left Side: Form */}
+                    <div className="md:w-1/2 p-8 md:p-12 bg-white flex flex-col justify-center border-r border-slate-100">
+                        {step === 1 ? (
+                        <div className="space-y-8 animate-fade-in">
+                            <div>
+                            <label className="block text-sm font-bold text-slate-900 mb-3">养殖规模</label>
+                            <div className="relative pt-1">
+                                <input type="range" className="w-full h-2 bg-slate-200 rounded-lg appearance-none cursor-pointer accent-blue-600" />
+                                <div className="flex justify-between text-xs text-slate-400 mt-2">
+                                    <span>50头</span>
+                                    <span>5000头+</span>
+                                </div>
+                            </div>
+                            </div>
+
+                            <div>
+                            <label className="block text-sm font-bold text-slate-900 mb-3">猪只类型</label>
+                            <div className="grid grid-cols-3 gap-4">
+                                {['母猪', '仔猪', '育肥猪'].map(type => (
+                                <button key={type} className="border border-slate-200 rounded-lg py-3 text-sm font-medium hover:border-blue-600 hover:text-blue-600 hover:bg-blue-50 transition focus:ring-2 ring-blue-500">
+                                    {type}
+                                </button>
+                                ))}
+                            </div>
+                            </div>
+
+                            <div>
+                            <label className="block text-sm font-bold text-slate-900 mb-3">核心痛点 (多选)</label>
+                            <div className="grid grid-cols-2 gap-4">
+                                {['饲料霉变/毒素', '免疫力低下', '繁殖障碍', '生长缓慢/料比高'].map(issue => (
+                                <button key={issue} className="border border-slate-200 rounded-lg py-3 text-sm font-medium hover:border-blue-600 hover:text-blue-600 hover:bg-blue-50 transition text-left px-4 flex items-center justify-between group">
+                                    {issue}
+                                </button>
+                                ))}
+                            </div>
+                            </div>
+
+                            <button 
+                            onClick={handleGenerate}
+                            className="w-full bg-blue-600 text-white py-4 rounded-xl font-bold text-lg hover:bg-blue-700 transition shadow-lg flex items-center justify-center"
+                            >
+                            {loading ? (
+                                <span className="flex items-center"><Activity className="animate-spin mr-2" /> 分析计算中...</span>
+                            ) : (
+                                "生成定制方案"
+                            )}
+                            </button>
+                        </div>
+                        ) : (
+                        <div className="text-center animate-fade-in">
+                            <div className="w-20 h-20 bg-green-100 text-green-600 rounded-full flex items-center justify-center mx-auto mb-6">
+                            <CheckCircle size={40} />
+                            </div>
+                            <h3 className="text-2xl font-bold text-slate-900 mb-2">方案已生成</h3>
+                            <p className="text-slate-500 mb-8">方案编号：LY-2024-8839</p>
+                            <button onClick={() => setStep(1)} className="text-blue-600 font-medium hover:underline">重新定制</button>
+                        </div>
+                        )}
+                    </div>
+
+                    {/* Right Side: Preview / Result */}
+                    <div className="md:w-1/2 bg-slate-50 p-8 md:p-12 flex flex-col justify-center">
+                        {step === 1 ? (
+                        <div className="text-center opacity-50">
+                            <img 
+                                src="https://illustrations.popsy.co/blue/research-paper.svg" 
+                                alt="Wait" 
+                                className="w-64 h-64 mx-auto mb-6"
+                            />
+                            <h4 className="text-xl font-bold text-slate-700">等待数据输入...</h4>
+                            <p className="text-slate-500 mt-2">我们将综合分析30+项指标，为您提供最优解。</p>
+                        </div>
+                        ) : (
+                        <div className="bg-white p-8 rounded-2xl shadow-lg border border-blue-100 animate-fade-in-up">
+                            <div className="flex items-center justify-between mb-6 pb-6 border-b border-slate-100">
+                            <div>
+                                <h4 className="text-lg font-bold text-slate-900">推荐产品</h4>
+                                <p className="text-sm text-blue-600 font-medium">岩藻优养 PRO 加强版</p>
+                            </div>
+                            <Package size={40} className="text-blue-600" />
+                            </div>
+                            
+                            <div className="space-y-4 mb-8">
+                            <div className="flex justify-between text-sm">
+                                <span className="text-slate-500">建议添加量</span>
+                                <span className="font-bold text-slate-900">1.5 kg / 吨</span>
+                            </div>
+                            <div className="flex justify-between text-sm">
+                                <span className="text-slate-500">预估解毒率</span>
+                                <span className="font-bold text-green-600">98.5%</span>
+                            </div>
+                            <div className="flex justify-between text-sm">
+                                <span className="text-slate-500">预计成本</span>
+                                <span className="font-bold text-slate-900">¥ 0.08 / kg</span>
+                            </div>
+                            </div>
+
+                            <button className="w-full bg-slate-900 text-white py-3 rounded-lg font-bold hover:bg-slate-800 transition">
+                            一键加入购物车
+                            </button>
+                        </div>
+                        )}
+                    </div>
+                    </div>
+                </div>
+                </div>
+            );
+        }
+
+        function Technology() {
+            return (
+                <div className="py-20 bg-white">
+                <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
+                    <div className="text-center mb-16">
+                    <span className="text-blue-600 font-bold tracking-wider uppercase text-sm mb-2 block">Core Technology</span>
+                    <h2 className="text-4xl font-bold text-slate-900">以糖治毒：颠覆性的技术革命</h2>
+                    </div>
+
+                    <div className="prose prose-lg prose-slate mx-auto">
+                    <p className="lead text-xl text-slate-600 mb-8">
+                        传统脱霉剂（如蒙脱石）采用“物理吸附”法，在吸附毒素的同时，也会大量吸附饲料中的维生素和矿物质，导致猪只营养不良。
+                        <br/><br/>
+                        蓝源海养团队历经数年研发，从天然海藻中提取出<b>高活性L-岩藻糖</b>，创造性地利用“生物酶解”技术，实现了对霉菌毒素的精准降解。
+                    </p>
+
+                    <div className="my-12 bg-slate-50 rounded-2xl p-8 border border-slate-100">
+                        <h3 className="text-2xl font-bold text-slate-900 mb-6 text-center">技术参数对比</h3>
+                        <div className="overflow-x-auto">
+                        <table className="w-full text-left border-collapse">
+                            <thead>
+                            <tr className="border-b-2 border-slate-200">
+                                <th className="py-4 font-bold text-slate-500">核心指标</th>
+                                <th className="py-4 font-bold text-blue-600 text-lg">蓝源海养 (岩藻糖)</th>
+                                <th className="py-4 font-bold text-slate-400">传统吸附剂 (蒙脱石)</th>
+                            </tr>
+                            </thead>
+                            <tbody className="divide-y divide-slate-200">
+                            <tr>
+                                <td className="py-4 font-medium text-slate-700">作用机理</td>
+                                <td className="py-4 text-blue-700 font-bold">生物降解 (精准)</td>
+                                <td className="py-4 text-slate-500">物理吸附 (盲目)</td>
+                            </tr>
+                            <tr>
+                                <td className="py-4 font-medium text-slate-700">营养损耗</td>
+                                <td className="py-4 text-green-600 font-bold">0 损耗</td>
+                                <td className="py-4 text-slate-500">大量吸附维生素</td>
+                            </tr>
+                            <tr>
+                                <td className="py-4 font-medium text-slate-700">生物富集风险</td>
+                                <td className="py-4 text-green-600 font-bold">无</td>
+                                <td className="py-4 text-slate-500">有重金属残留风险</td>
+                            </tr>
+                            </tbody>
+                        </table>
+                        </div>
+                    </div>
+                    </div>
+                </div>
+                </div>
+            );
+        }
+
+        function Profile() {
+            return (
+                <div className="bg-slate-50 min-h-screen py-12">
+                <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
+                    <div className="bg-white rounded-2xl shadow-sm overflow-hidden mb-8">
+                    <div className="bg-gradient-to-r from-blue-600 to-teal-500 h-32"></div>
+                    <div className="px-8 pb-8">
+                        <div className="relative flex justify-between items-end -mt-12 mb-6">
+                        <div className="flex items-end">
+                            <div className="w-24 h-24 bg-white p-1 rounded-full shadow-lg">
+                            <div className="w-full h-full bg-slate-200 rounded-full flex items-center justify-center text-slate-400">
+                                <User size={40} />
+                            </div>
+                            </div>
+                            <div className="ml-4 mb-2">
+                            <h2 className="text-2xl font-bold text-slate-900">山东新希望养殖场</h2>
+                            <p className="text-slate-500 text-sm">企业认证用户 | ID: 883920</p>
+                            </div>
+                        </div>
+                        <button className="bg-white border border-slate-200 text-slate-700 px-4 py-2 rounded-lg font-medium hover:bg-slate-50 transition text-sm">
+                            编辑资料
+                        </button>
+                        </div>
+
+                        <div className="grid grid-cols-1 md:grid-cols-4 gap-6 text-center border-t border-slate-100 pt-8">
+                        <StatItem value="12" label="进行中订单" />
+                        <StatItem value="3" label="定制方案" />
+                        <StatItem value="5,000" label="积分余额" />
+                        <StatItem value="VIP 2" label="会员等级" />
+                        </div>
+                    </div>
+                    </div>
+                </div>
+                </div>
+            );
+        }
+
+        // --- 辅助组件 ---
+
+        function NavLink({ label, active, onClick }) {
+            return (
+                <button 
+                onClick={onClick}
+                className={`text-sm font-medium transition-colors duration-200 ${
+                    active ? 'text-blue-600' : 'text-slate-500 hover:text-slate-900'
+                }`}
+                >
+                {label}
+                </button>
+            );
+        }
+
+        function MobileNavLink({ label, onClick }) {
+            return (
+                <button 
+                onClick={onClick}
+                className="block w-full text-left px-4 py-3 text-base font-medium text-slate-600 hover:bg-slate-50 hover:text-blue-600 rounded-lg transition"
+                >
+                {label}
+                </button>
+            );
+        }
+
+        function FeatureItem({ title, desc }) {
+            return (
+                <div className="flex items-start">
+                <div className="flex-shrink-0 w-6 h-6 rounded-full bg-green-100 flex items-center justify-center mt-1 mr-4 text-green-600">
+                    <CheckCircle size={14} />
+                </div>
+                <div>
+                    <h3 className="text-lg font-bold text-slate-900 mb-1">{title}</h3>
+                    <p className="text-slate-600 leading-relaxed text-sm">{desc}</p>
+                </div>
+                </div>
+            );
+        }
+
+        function TestimonialCard({ name, role, quote }) {
+            return (
+                <div className="bg-white/10 backdrop-blur-sm p-8 rounded-2xl text-left border border-white/10">
+                <div className="flex text-yellow-400 mb-4">★★★★★</div>
+                <p className="text-blue-100 italic mb-6 leading-relaxed">"{quote}"</p>
+                <div>
+                    <h4 className="font-bold text-white">{name}</h4>
+                    <p className="text-sm text-blue-300">{role}</p>
+                </div>
+                </div>
+            );
+        }
+
+        function StatItem({ value, label }) {
+            return (
+                <div>
+                <div className="text-2xl font-bold text-slate-900 mb-1">{value}</div>
+                <div className="text-xs text-slate-500 uppercase tracking-wide">{label}</div>
+                </div>
+            );
+        }
+
+        // 渲染应用
+        const root = createRoot(document.getElementById('root'));
+        root.render(<BlueSourceWeb />);
+    </script>
+</body>
+</html>
